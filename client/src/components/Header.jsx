@@ -2,11 +2,11 @@ import { useAuthStore } from "../store/useAuthStore";
 
 const Header = () => {
   const { authUser } = useAuthStore();
-  const userInitial = authUser?.fullName?.charAt(0)?.toUpperCase() || "T";
+  const userInitial = authUser?.fullName?.charAt(0)?.toUpperCase() || "T";  
 
   return (
-    <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/80 backdrop-blur-sm">
-      <div className="mx-auto flex will-change-auto items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 w-auto z-10 md:border md:border-slate-400 rounded-lg">
+      <div className="mx-auto flex items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <div>
           <h1 className="text-xl font-semibold text-slate-900"> Workspace</h1>
         </div>
@@ -21,15 +21,16 @@ const Header = () => {
             </p>
           </div>
 
-          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 shadow-sm ring-2 ring-white">
+          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full shadow-md bg-purple-300">
             {authUser?.avatar ? (
               <img
                 src={authUser.avatar}
                 alt={`${authUser.fullName || "User"} avatar`}
                 className="h-full w-full object-cover"
+                referrerPolicy="no-referrer"
               />
             ) : (
-              <span className="text-sm font-semibold text-slate-700">
+              <span className="text-lg font-semibold text-slate-700 shadow-2xl">
                 {userInitial}
               </span>
             )}

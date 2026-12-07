@@ -8,6 +8,7 @@ export const useAuthStore = create((set) => ({
   isGoogleAuth: false,
   isSigningUp: false,
   isLoggingIn: false,
+  isLoggingOut: false,
 
   checkAuth: async () => {
     try {
@@ -53,13 +54,17 @@ export const useAuthStore = create((set) => ({
   },
 
   logout: async () => {
+    set({isLoggingOut: true});
     try {
       const res = await axiosInstance.post("/auth/logout");
+      set({authUser: null});
       toast.success(res.data.message);
     } catch (error) {
       toast.error("Error logging out");
       console.error("Logout error:", error);
     }
+
+    set({isLoggingOut: false})
   },
 
   updateProfile: async (data) => {

@@ -61,7 +61,7 @@ export const signup = async (req, res) => {
     const token = generateToken(user._id, res);
     return res.status(201).json({
       message: "User Registered Successfully",
-      user: { id: user._id, fullName: user.fullName, email: user.email },
+      user: { id: user._id, fullName: user.fullName, email: user.email, createdAt: user.createdAt },
     });
   } catch (error) {
     console.log("Error in signup controller:", error);
@@ -89,7 +89,7 @@ export const login = async (req, res) => {
     const token = generateToken(user._id, res);
     return res.status(200).json({
       message: "Logged in Successfully",
-      user: { id: user._id, fullName: user.fullName, email: user.email },
+      user: { id: user._id, fullName: user.fullName, email: user.email, createdAt: user.createdAt },
       token: token,
     });
   } catch (error) {
@@ -162,6 +162,7 @@ export const googleAuth = async (req, res) => {
         fullName: user.fullName,
         email: user.email,
         avatar: user.avatar,
+        createdAt: user.createdAt
       },
       token,
     });

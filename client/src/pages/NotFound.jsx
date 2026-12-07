@@ -18,7 +18,7 @@ const NotFound = () => {
 
       {/* The actual redirect logic */}
       <Link
-        to="/"
+        to="/task"
         className="px-6 py-2 bg-[#1A1A1A] text-white rounded-lg hover:bg-black transition"
       >Back to Dashboard </Link>
     </div>
