@@ -26,10 +26,28 @@ const limit = rateLimit({
 app.use(limit);
 
 
+// Connect to MongoDB BEFORE handling any route
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error("MongoDB connection error:", error);
+        res.status(500).json({ message: "Database connection failed" });
+    }
+});
+
+app.get("/", (req, res) => {
+    res.json({ status: "ok", message: "API is running" });
+});
+
+
 app.use("/auth", authRouter);
 app.use("/task", taskRouter);
 
-app.listen(PORT, ()=>{
-    console.log(`Server is running at the PORT: ${PORT}`);
-    connectDB();
-});
+if (process.env.NODE_ENV !== "production") {
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+        console.log(`Server is running at the PORT: ${PORT}`);
+    });
+}
