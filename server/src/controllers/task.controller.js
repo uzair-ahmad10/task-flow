@@ -1,4 +1,5 @@
 import Task from "../models/Task.js";
+import mongoose from "mongoose";
 
 export const createTask = async (req, res) => {
   try {
@@ -16,7 +17,7 @@ export const createTask = async (req, res) => {
       description,
       status,
       category,
-      priority,
+      priority
     });
 
     res.status(201).json({
@@ -28,8 +29,6 @@ export const createTask = async (req, res) => {
     return res.status(500).json({ message: "Internal server error." });
   }
 };
-
-import mongoose from "mongoose";
 
 export const deleteTask = async (req, res) => {
   try {
@@ -67,7 +66,7 @@ export const updateTask = async (req, res) => {
     const task = await Task.findOne({ _id: id, userID: req.user._id });
     if (!task) return res.status(404).json({ message: "Task not found" });
 
-    // ── Detect changed fields ─────────────────────────────
+    // Detect changed fields 
     const changes = {};
     if (title !== undefined && title !== task.title) changes.title = title;
     if (description !== undefined && description !== task.description)
