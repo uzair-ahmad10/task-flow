@@ -1,3 +1,5 @@
+import { useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { useAuthStore } from "../store/useAuthStore";
 import {
   User as UserIcon,
@@ -8,12 +10,61 @@ import {
   Lock,
   Database,
   CameraIcon,
+  Loader2,
 } from "lucide-react";
 
+const MAX_AVATAR_SIZE_BYTES = 3 * 1024 * 1024; // 3MB (stays under 5MB server JSON limit after base64 encoding)
+
 const User = () => {
-  const { authUser } = useAuthStore();
+  const { authUser, updateProfile } = useAuthStore();
+  const [selectedImg, setSelectedImg] = useState(null);
+  const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
+  const fileInputRef = useRef(null);
 
   const userInitial = authUser?.fullName?.charAt(0)?.toUpperCase() || "U";
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image file.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_AVATAR_SIZE_BYTES) {
+      toast.error("Image size must be less than 3MB.");
+      e.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64Image = reader.result;
+      setSelectedImg(base64Image);
+      setIsUpdatingAvatar(true);
+
+      try {
+        const success = await updateProfile({ avatar: base64Image });
+        if (!success) {
+          setSelectedImg(null);
+        }
+      } finally {
+        setIsUpdatingAvatar(false);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+      }
+    };
+    reader.onerror = () => {
+      toast.error("Failed to read the selected image.");
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const formatMongoDateUTC = (timestamp) => {
     if (!timestamp) return "N/A";
@@ -46,11 +97,11 @@ const User = () => {
             {/* Avatar Hero */}
             <div className="flex justify-center mb-6">
               <div className="relative">
-                <div className="flex justify-center items-center w-24 h-24 rounded-full shadow-md overflow-hidden bg-purple-500 ring-4 ring-white">
-                  {authUser?.avatar ? (
+                <div className="relative flex justify-center items-center w-24 h-24 rounded-full shadow-md overflow-hidden bg-purple-500 ring-4 ring-white">
+                  {selectedImg || authUser?.avatar ? (
                     <img
-                      src={authUser.avatar}
-                      alt={`${authUser.fullName || "User"} avatar`}
+                      src={selectedImg || authUser.avatar}
+                      alt={`${authUser?.fullName || "User"} avatar`}
                       className="h-full w-full object-cover"
                       referrerPolicy="no-referrer"
                     />
@@ -59,15 +110,37 @@ const User = () => {
                       {userInitial}
                     </span>
                   )}
+
+                  {isUpdatingAvatar && (
+                    <div className="absolute inset-0 bg-slate-900/40 flex items-center justify-center">
+                      <Loader2 className="w-6 h-6 text-white animate-spin" />
+                    </div>
+                  )}
                 </div>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  disabled={isUpdatingAvatar}
+                  className="hidden"
+                  aria-label="Upload avatar image"
+                />
 
                 {/* Camera Button positioned cleanly outside overflow-hidden */}
                 <button
                   type="button"
                   aria-label="Update avatar"
-                  className="absolute bottom-0 right-0 p-2 rounded-full bg-white text-slate-700 hover:text-purple-600 shadow-md border border-slate-200 transition-colors cursor-pointer"
+                  disabled={isUpdatingAvatar}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute bottom-0 right-0 p-2 rounded-full bg-white text-slate-700 hover:text-purple-600 shadow-md border border-slate-200 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <CameraIcon className="w-4 h-4" />
+                  {isUpdatingAvatar ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <CameraIcon className="w-4 h-4" />
+                  )}
                 </button>
               </div>
             </div>
