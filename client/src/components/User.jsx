@@ -134,7 +134,7 @@ const User = () => {
                   makes your dreams come true.”
                 </p>
                 <div className="mt-3 flex items-center gap-2">
-                  <div className="h-0.5 w-6 bg-slate-300 rounded-full" />
+                  <div className="h-0.5 w-6 bg-slate-500 rounded-full" />
                   <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                     Greg S. Reid
                   </p>
