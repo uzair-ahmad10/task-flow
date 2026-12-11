@@ -191,7 +191,7 @@ export const updateProfile = async (req, res) => {
     }
 
     // ImageKit requires both `file` and `fileName`
-    const ikResponse = await imagekit.upload({
+    const ikResponse = await imagekit.files.upload({
       file: avatar,
       fileName: `avatar_${userId}_${Date.now()}`,
       folder: "/task-flow",
